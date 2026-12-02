@@ -4,7 +4,7 @@
   <PropertyGroup>
     <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
     <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
-    <ProjectGuid>{594FA2C9-82A4-489F-8DEF-0BFB74FC6159}</ProjectGuid>
+    <ProjectGuid>{354E0809-DCC2-413F-8C8D-3C39FC0DF7C4}</ProjectGuid>
     <OutputType>Exe</OutputType>
     <RootNamespace>ClientConsole</RootNamespace>
     <AssemblyName>ClientConsole</AssemblyName>
@@ -43,13 +43,11 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="Model\BaseEntity.cs" />
     <Compile Include="Program.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>
   <ItemGroup>
     <None Include="App.config" />
   </ItemGroup>
-  <ItemGroup />
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>
