@@ -8,7 +8,6 @@ namespace Model
 {
     public abstract class BaseEntity
     {
-        private int id;
-        public int Id { get { return id; } set { id = value; } }
+        protected int Id {  get; set; }
     }
 }
