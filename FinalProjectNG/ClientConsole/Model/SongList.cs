@@ -11,6 +11,6 @@ namespace Model
         public SongList() { }
         public SongList(IEnumerable<Song> list) : base(list) { }
         public SongList(IEnumerable<BaseEntity> list) : base(list.Cast<Song>().ToList()) { }
-        public SongList OrderAToZ() { return new SongList(this.OrderBy(c => c.SongName)); }
+        public SongList OrderAToZ() { return new SongList(this.OrderBy(s => s.Name)); }
     }
 }

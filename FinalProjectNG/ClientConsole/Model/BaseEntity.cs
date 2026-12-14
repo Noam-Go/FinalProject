@@ -5,9 +5,4 @@ using System.Text;
 using System.Threading.Tasks;
 
 namespace Model
-{
-    public abstract class BaseEntity
-    {
-        protected int Id {  get; set; }
-    }
-}
+{ public abstract class BaseEntity { protected int Id { get; set; } } }
