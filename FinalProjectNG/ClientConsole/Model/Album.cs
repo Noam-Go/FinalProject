@@ -22,5 +22,5 @@ namespace Model
             ReleaseDate = releaseDate;
         }
     }
-    public enum ReleaseType { Single, EP, Album }
+    public enum ReleaseType { Album, EP, Single }
 }

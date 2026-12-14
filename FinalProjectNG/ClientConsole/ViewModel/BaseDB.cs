@@ -16,7 +16,7 @@ namespace ViewModel
         protected abstract BaseEntity CreateModel(BaseEntity entity);
         private static readonly string connectionString =
         $@"Data Source=(LocalDB)\MSSQLLocalDB;
-        AttachDbFilename={Path.Combine(Path.GetFullPath(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, @"..\..")), "App_Data", "Database.mdf")};
+        AttachDbFilename={Path.Combine(Path.GetFullPath(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, @"..\..")), "App_Data", "DBOM.mdf")};
         Integrated Security=True;
         Connect Timeout=30";
         protected SqlConnection connection;
