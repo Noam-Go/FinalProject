@@ -11,5 +11,6 @@ namespace Model
         public GenreList() { }
         public GenreList(IEnumerable<Genre> list) : base(list) { }
         public GenreList(IEnumerable<BaseEntity> list) : base(list.Cast<Genre>().ToList()) { }
+        public GenreList OrderAToZ() { return new GenreList(this.OrderBy(c => c.GenreName)); }
     }
 }

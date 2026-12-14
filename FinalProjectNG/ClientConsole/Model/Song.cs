@@ -8,5 +8,6 @@ namespace Model
 {
     public class Song : BaseEntity
     {
+        public string SongName { get; set; }
     }
 }
