@@ -22,6 +22,5 @@ namespace Model
             Country = country;
         }
     }
-    
     public enum Role { Admin, Listener, Artist }
 }
