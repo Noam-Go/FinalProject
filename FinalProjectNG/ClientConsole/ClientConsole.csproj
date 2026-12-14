@@ -65,6 +65,7 @@
     <Compile Include="Model\GenreList.cs" />
     <Compile Include="Model\Listener.cs" />
     <Compile Include="Model\Song.cs" />
+    <Compile Include="Model\SongList.cs" />
     <Compile Include="Model\User.cs" />
     <Compile Include="Program.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />

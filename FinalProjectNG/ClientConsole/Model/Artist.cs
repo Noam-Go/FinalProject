@@ -12,7 +12,7 @@ namespace Model
         public string Bio { get; set; }
         public int ListenerCount { get; set; }
         public bool IsApproved { get; set; }
-        public Artist(Artist a) : base(Role.Artist, a.Username, a.Password, a.Email, a.Country)
+        public Artist(Artist a) : base(Role.Artist, a.Username, a.PasswordHash, a.Email, a.Country)
         { StageName = a.StageName; Bio = a.Bio; ListenerCount = a.ListenerCount; IsApproved = a.IsApproved; }
         public Artist(string stageName, string bio, int listenerCount, bool isApproved, string username, string password, string email, string country)
             : base(Role.Artist, username, password, email, country)
