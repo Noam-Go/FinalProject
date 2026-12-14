@@ -15,10 +15,7 @@ namespace Model
         {
             Name = name;
             ParentGenre = parentGenre;
-            if (parentGenre != null)
-            {
-                parentGenre.SubGenres.Add(this);
-            }
+            parentGenre?.SubGenres.Add(this);
         }
     }
 }

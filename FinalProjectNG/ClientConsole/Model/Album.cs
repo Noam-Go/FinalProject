@@ -17,8 +17,7 @@ namespace Model
         {
             Name = name;
             ReleaseType = releaseType;
-            if (artist == null) throw new ArgumentNullException(nameof(artist), "Must input valid artist.");
-            Artist = artist;
+            Artist = artist ?? throw new ArgumentNullException(nameof(artist), "Must input valid artist.");
             artist.Albums.Add(this);
             ReleaseDate = releaseDate;
         }

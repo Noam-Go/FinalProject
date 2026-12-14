@@ -18,12 +18,10 @@ namespace Model
         public Song(string name, Album album, Genre genre, string filePath, int durationSeconds, DateOnly releaseDate)
         {
             Name = name;
-            if (album == null) throw new ArgumentNullException(nameof(album), "Must input valid album.");
+            Album = album ?? throw new ArgumentNullException(nameof(album), "Must input valid album.");
             Artist = album.Artist;
-            Album = album;
             album.Songs.Add(this);
-            if (genre == null) throw new ArgumentNullException(nameof(genre), "Must input valid genre.");
-            Genre = genre;
+            Genre = genre ?? throw new ArgumentNullException(nameof(genre), "Must input valid genre.");
             FilePath = filePath;
             DurationSeconds = durationSeconds;
             ReleaseDate = releaseDate;

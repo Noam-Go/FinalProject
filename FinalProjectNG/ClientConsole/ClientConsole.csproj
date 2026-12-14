@@ -82,6 +82,8 @@
     <Compile Include="Model\Genre.cs" />
     <Compile Include="Model\GenreList.cs" />
     <Compile Include="Model\Listener.cs" />
+    <Compile Include="Model\Playlist.cs" />
+    <Compile Include="Model\PlaylistList.cs" />
     <Compile Include="Model\Song.cs" />
     <Compile Include="Model\SongList.cs" />
     <Compile Include="Model\User.cs" />
@@ -91,7 +93,7 @@
   </ItemGroup>
   <ItemGroup>
     <None Include="App.config" />
-    <None Include="Model\ClassesUML.cd" />
+    <None Include="Model\ClassUML.cd" />
     <None Include="packages.config" />
   </ItemGroup>
   <ItemGroup>
