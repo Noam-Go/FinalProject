@@ -10,14 +10,14 @@ namespace Model
     {
         public Role Role { get; set; }
         public string Username { get; set; }
-        public string Password { get; set; }
+        public string PasswordHash { get; set; }
         public string Email { get; set; }
         public string Country { get; set; }
-        public User(Role role, string username, string password, string email, string country)
+        public User(Role role, string username, string passwordHash, string email, string country)
         {
             Role = role;
             Username = username;
-            Password = password;
+            PasswordHash = passwordHash;
             Email = email;
             Country = country;
         }
