@@ -89,7 +89,15 @@
     <Compile Include="Model\User.cs" />
     <Compile Include="Program.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="ViewModel\AdminDB.cs" />
+    <Compile Include="ViewModel\AlbumDB.cs" />
+    <Compile Include="ViewModel\ArtistDB.cs" />
     <Compile Include="ViewModel\BaseDB.cs" />
+    <Compile Include="ViewModel\GenreDB.cs" />
+    <Compile Include="ViewModel\ListenerDB.cs" />
+    <Compile Include="ViewModel\PlaylistDB.cs" />
+    <Compile Include="ViewModel\SongDB.cs" />
+    <Compile Include="ViewModel\UserDB.cs" />
   </ItemGroup>
   <ItemGroup>
     <None Include="App.config" />

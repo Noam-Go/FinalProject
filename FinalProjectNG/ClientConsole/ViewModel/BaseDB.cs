@@ -1,6 +1,7 @@
 ﻿using Model;
 using System;
 using System.Collections.Generic;
+using System.Data;
 using System.Data.SqlClient;
 using System.IO;
 using System.Linq;
@@ -26,6 +27,32 @@ namespace ViewModel
             connection = new SqlConnection(connectionString);
             command = new SqlCommand();
             command.Connection = connection;
+        }
+        protected List<BaseEntity> Select()
+        {
+            List<BaseEntity> list = new List<BaseEntity>();
+            try
+            {
+                command.Connection = connection;
+                connection.Open();
+                reader = command.ExecuteReader();
+
+                while (reader.Read())
+                {
+                    BaseEntity entity = NewEntity();
+                    list.Add(CreateModel(entity));
+                }
+            }
+            catch (Exception e)
+            {
+                System.Diagnostics.Debug.WriteLine(e.Message);
+            }
+            finally
+            {
+                if (reader != null) reader.Close();
+                if (connection.State == ConnectionState.Open) connection.Close();
+            }
+            return list;
         }
     }
 }
