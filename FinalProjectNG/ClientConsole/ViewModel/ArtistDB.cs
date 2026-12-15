@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace ViewModel
 {
-    internal class ArtistDB
+    public class ArtistDB
     {
     }
 }

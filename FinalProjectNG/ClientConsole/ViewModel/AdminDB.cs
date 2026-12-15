@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace ViewModel
 {
-    internal class AdminDB
+    public class AdminDB
     {
     }
 }
