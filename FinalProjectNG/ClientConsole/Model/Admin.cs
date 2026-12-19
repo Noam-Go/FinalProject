@@ -11,5 +11,6 @@ namespace Model
         public Admin(string username, string password, string email, string country)
             : base(Role.Admin, username, password, email, country) { }
         public Admin(Admin a) : base(Role.Admin, a.Username, a.PasswordHash, a.Email, a.Country) { }
+        public Admin() { }
     }
 }

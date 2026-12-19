@@ -17,5 +17,6 @@ namespace Model
         {
             if (l.FavGenres != null) FavGenres = new GenreList(l.FavGenres); if (l.Playlists != null) Playlists = new PlaylistList(l.Playlists);
         }
+        public Listener() : base() { }
     }
 }

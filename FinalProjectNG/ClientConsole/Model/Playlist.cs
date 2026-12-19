@@ -19,5 +19,6 @@ namespace Model
             CreationDate = creationDate;
             owner.Playlists.Add(this);
         }
+        public Playlist() { }
     }
 }

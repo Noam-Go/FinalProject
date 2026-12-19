@@ -21,6 +21,7 @@ namespace Model
             Email = email;
             Country = country;
         }
+        public User() { }
     }
     public enum Role { Admin, Listener, Artist }
 }

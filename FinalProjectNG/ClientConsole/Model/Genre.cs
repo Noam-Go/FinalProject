@@ -17,5 +17,6 @@ namespace Model
             ParentGenre = parentGenre;
             parentGenre?.SubGenres.Add(this);
         }
+        public Genre() { }
     }
 }
