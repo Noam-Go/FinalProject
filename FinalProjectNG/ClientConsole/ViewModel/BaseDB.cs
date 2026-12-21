@@ -43,16 +43,21 @@ namespace ViewModel
                     list.Add(CreateModel(entity));
                 }
             }
-            catch (Exception e)
-            {
-                System.Diagnostics.Debug.WriteLine(e.Message);
-            }
+            catch (Exception e) { System.Diagnostics.Debug.WriteLine(e.Message); }
             finally
             {
                 if (reader != null) reader.Close();
                 if (connection.State == ConnectionState.Open) connection.Close();
             }
             return list;
+        }
+        protected int SaveChanges(string command_text)
+        {
+            int records = 0;
+            try { command.CommandText = command_text; connection.Open(); }
+            catch (Exception e) { System.Diagnostics.Debug.WriteLine(e.Message + "\nSQL: " + command.CommandText); }
+            finally { if (connection.State == ConnectionState.Open) connection.Close(); }
+            return records;
         }
     }
 }

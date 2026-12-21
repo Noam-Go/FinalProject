@@ -21,6 +21,7 @@ namespace Model
             artist.Albums.Add(this);
             ReleaseDate = releaseDate;
         }
+        public Album() { }
     }
     public enum ReleaseType { Album, EP, Single }
 }

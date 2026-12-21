@@ -29,5 +29,6 @@ namespace Model
             else IsApproved = false;
             if (albums != null) Albums = new AlbumList(albums);
         }
+        public Artist() : base() { }
     }
 }

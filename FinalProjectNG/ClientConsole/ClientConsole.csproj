@@ -78,6 +78,7 @@
     <Compile Include="Model\Album.cs" />
     <Compile Include="Model\AlbumList.cs" />
     <Compile Include="Model\Artist.cs" />
+    <Compile Include="Model\ArtistList.cs" />
     <Compile Include="Model\BaseEntity.cs" />
     <Compile Include="Model\Genre.cs" />
     <Compile Include="Model\GenreList.cs" />
