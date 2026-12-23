@@ -107,6 +107,7 @@
     <None Include="App.config" />
     <None Include="Model\ClassUMLDiagram.cd" />
     <None Include="packages.config" />
+    <None Include="ViewModel\ViewModelDiagram.cd" />
   </ItemGroup>
   <ItemGroup>
     <Content Include="App_Data\DBOM.mdf">
