@@ -63,8 +63,17 @@ namespace ViewModel
             }
             return null;
         }
-        protected override string CreateInsertSQL(BaseEntity entity) { return ""; }
+        protected override string CreateInsertSQL(BaseEntity entity)
+        {
+            Listener listener = entity as Listener;
+            return $"INSERT INTO ListenersTbl (Username, Email) VALUES (N'{listener.Username}', N'{listener.Email}')";
+        }
+
         protected override string CreateUpdateSQL(BaseEntity entity) { return ""; }
-        protected override string CreateDeleteSQL(BaseEntity entity) { return ""; }
+        protected override string CreateDeleteSQL(BaseEntity entity)
+        {
+            Listener listener = entity as Listener;
+            return $"DELETE FROM ListenersTbl WHERE Id = {listener.Id}; Delete from ListenerFavGenresTbl where ListenerId = {listener.Id}";
+        }
     }
 }

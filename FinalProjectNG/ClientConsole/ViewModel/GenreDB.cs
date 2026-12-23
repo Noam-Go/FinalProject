@@ -82,8 +82,22 @@ namespace ViewModel
             }
             return result;
         }
-        protected override string CreateInsertSQL(BaseEntity entity) { return ""; }
-        protected override string CreateUpdateSQL(BaseEntity entity) { return ""; }
-        protected override string CreateDeleteSQL(BaseEntity entity) { return ""; }
+        protected override string CreateInsertSQL(BaseEntity entity)
+        {
+            Genre genre = entity as Genre;
+            return $"INSERT INTO GenresTbl (Name, ParentId) VALUES (N'{genre.Name}', {genre.ParentGenre?.Id})";
+        }
+
+        protected override string CreateUpdateSQL(BaseEntity entity)
+        {
+            Genre genre = entity as Genre;
+            return $"UPDATE GenresTbl SET Name = N'{genre.Name}', ParentId = {genre.ParentGenre?.Id} WHERE Id = {genre.Id}";
+        }
+
+        protected override string CreateDeleteSQL(BaseEntity entity)
+        {
+            Genre genre = entity as Genre;
+            return $"DELETE FROM GenresTbl WHERE Id = {genre.Id}; Delete From ListenerFavGenresTbl where GenreId = {genre.Id}";
+        }
     }
 }

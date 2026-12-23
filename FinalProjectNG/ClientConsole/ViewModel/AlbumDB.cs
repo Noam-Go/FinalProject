@@ -87,8 +87,22 @@ namespace ViewModel
             }
             return list;
         }
-        protected override string CreateInsertSQL(BaseEntity entity) { return ""; }
-        protected override string CreateUpdateSQL(BaseEntity entity) { return ""; }
-        protected override string CreateDeleteSQL(BaseEntity entity) { return ""; }
+        protected override string CreateInsertSQL(BaseEntity entity)
+        {
+            Album album = entity as Album;
+            return $"INSERT INTO AlbumsTbl (Name, ReleaseType, ReleaseDate, ArtistId) VALUES (N'{album.Name}', '{album.ReleaseType}', '{album.ReleaseDate}', {album.Artist.Id})";
+        }
+
+        protected override string CreateUpdateSQL(BaseEntity entity)
+        {
+            Album album = entity as Album;
+            return $"UPDATE AlbumsTbl SET Name = N'{album.Name}', ReleaseType = '{album.ReleaseType}', ReleaseDate = '{album.ReleaseDate}', ArtistId = {album.Artist.Id} WHERE Id = {album.Id}";
+        }
+
+        protected override string CreateDeleteSQL(BaseEntity entity)
+        {
+            Album album = entity as Album;
+            return $"DELETE FROM AlbumsTbl WHERE Id = {album.Id}; Delete * From SongsTbl where AlbumId = {album.Id}";
+        }
     }
 }

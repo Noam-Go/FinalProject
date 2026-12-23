@@ -66,8 +66,22 @@ namespace ViewModel
             }
             return null;
         }
-        protected override string CreateInsertSQL(BaseEntity entity) { return ""; }
-        protected override string CreateUpdateSQL(BaseEntity entity) { return ""; }
-        protected override string CreateDeleteSQL(BaseEntity entity) { return ""; }
+        protected override string CreateInsertSQL(BaseEntity entity)
+        {
+            Artist artist = entity as Artist;
+            return $"INSERT INTO ArtistsTbl (StageName, Bio, ListenerCount, IsApproved) VALUES (N'{artist.StageName}', N'{artist.Bio}', {artist.ListenerCount}, {artist.IsApproved})";
+        }
+
+        protected override string CreateUpdateSQL(BaseEntity entity)
+        {
+            Artist artist = entity as Artist;
+            return $"UPDATE ArtistsTbl SET StageName = N'{artist.StageName}', Bio = N'{artist.Bio}', ListenerCount = {artist.ListenerCount}, IsApproved = {artist.IsApproved} WHERE Id = {artist.Id}";
+        }
+
+        protected override string CreateDeleteSQL(BaseEntity entity)
+        {
+            Artist artist = entity as Artist;
+            return $"DELETE FROM ArtistsTbl WHERE Id = {artist.Id}; Delete From AlbumsTbl where ArtistId = {artist.Id}";
+        }
     }
 }
