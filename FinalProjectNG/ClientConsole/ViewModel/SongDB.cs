@@ -53,7 +53,7 @@ namespace ViewModel
         }
         public int Delete(Song song)
         {
-            string sqlStr = $"DELETE FROM SongsTbl WHERE Id = {song.Id}";
+            string sqlStr = $"DELETE FROM SongsTbl WHERE Id = {song.Id}; DELETE FROM PlaylistSongsTbl WHERE SongId = {song.Id}";
             return base.SaveChanges(sqlStr);
         }
     }

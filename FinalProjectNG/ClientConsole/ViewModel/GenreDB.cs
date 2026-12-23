@@ -56,7 +56,7 @@ namespace ViewModel
         }
         public int Delete(Genre genre)
         {
-            string sqlStr = $"DELETE FROM GenresTbl WHERE Id = {genre.Id}";
+            string sqlStr = $"DELETE FROM GenresTbl WHERE Id = {genre.Id}; DELETE FROM ListenerFavGenresTbl WHERE GenreId = {genre.Id}";
             return base.SaveChanges(sqlStr);
         }
     }

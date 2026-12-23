@@ -56,6 +56,16 @@ namespace ViewModel
         public int Delete(User user)
         {
             string sqlStr = $"DELETE FROM UsersTbl WHERE Id = {user.Id}";
+            switch (user.Role)
+            {
+                case Role.Admin:
+                    throw new Exception("Cannot delete an Admin user.");
+                case Role.Listener:
+                    sqlStr += $"; DELETE FROM ListenersTbl WHERE Id = {user.Id}"; break;
+                case Role.Artist:
+                    sqlStr += $"; DELETE FROM ArtistsTbl WHERE Id = {user.Id}"; break;
+                default: throw new Exception("Unknown role.");
+            }
             return base.SaveChanges(sqlStr);
         }
     }

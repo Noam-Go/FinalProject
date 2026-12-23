@@ -44,5 +44,15 @@ namespace ViewModel
             l.FavGenres = gdb.SelectByListener(l.Id);
             l.Playlists = pdb.SelectByOwner(l);
         }
+        public int Insert(Listener listener)
+        {
+            string sqlStr = $"INSERT INTO ListenersTbl (Id) VALUES ({listener.Id})";
+            return base.SaveChanges(sqlStr);
+        }
+        public int Delete(Listener listener)
+        {
+            string sqlStr = $"DELETE FROM ListenersTbl WHERE Id = {listener.Id}; Delete from ListenerFavGenresTbl where ListenerId = {listener.Id}; Delete from PlaylistsTbl where OwnerId = {listener.Id}";
+            return base.SaveChanges(sqlStr);
+        }
     }
 }
