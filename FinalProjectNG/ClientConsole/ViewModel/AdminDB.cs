@@ -15,5 +15,22 @@ namespace ViewModel
             Admin a = entity as Admin;
             return a;
         }
+        public UserList SelectAll()
+        {
+            command.CommandText = "Select * from UsersTbl";
+            return new UserList(base.Select());
+        }
+        public User SelectById(int id)
+        {
+            command.CommandText = $"Select * from UsersTbl where Id={id}";
+            List<BaseEntity> l = base.Select();
+            return l.Count == 1 ? l[0] as User : null;
+        }
+        public User SelectByUsername(string uname)
+        {
+            command.CommandText = $"Select * from UsersTbl where Username='{uname}'";
+            List<BaseEntity> l = base.Select();
+            return l.Count == 1 ? l[0] as User : null;
+        }
     }
 }
