@@ -85,19 +85,23 @@ namespace ViewModel
         protected override string CreateInsertSQL(BaseEntity entity)
         {
             Genre genre = entity as Genre;
-            return $"INSERT INTO GenresTbl (Name, ParentId) VALUES (N'{genre.Name}', {genre.ParentGenre?.Id})";
+            string parentId = genre.ParentGenre != null ? genre.ParentGenre.Id.ToString() : "NULL";
+            return $"INSERT INTO GenresTbl (Name, ParentId) VALUES (N'{genre.Name}', {parentId})";
         }
 
         protected override string CreateUpdateSQL(BaseEntity entity)
         {
             Genre genre = entity as Genre;
-            return $"UPDATE GenresTbl SET Name = N'{genre.Name}', ParentId = {genre.ParentGenre?.Id} WHERE Id = {genre.Id}";
+            string parentId = genre.ParentGenre != null ? genre.ParentGenre.Id.ToString() : "NULL";
+            return $"UPDATE GenresTbl SET Name = N'{genre.Name}', ParentId = {parentId} WHERE Id = {genre.Id}";
         }
 
         protected override string CreateDeleteSQL(BaseEntity entity)
         {
             Genre genre = entity as Genre;
-            return $"DELETE FROM GenresTbl WHERE Id = {genre.Id}; Delete From ListenerFavGenresTbl where GenreId = {genre.Id}";
+            return $"DELETE FROM ListenerFavGenresTbl WHERE GenreId = {genre.Id}; " +
+                   $"UPDATE GenresTbl SET ParentId = NULL WHERE ParentId = {genre.Id}; " +
+                   $"DELETE FROM GenresTbl WHERE Id = {genre.Id}";
         }
     }
 }

@@ -13,6 +13,7 @@ namespace ViewModel
         protected override BaseEntity CreateModel(BaseEntity entity)
         {
             Admin a = entity as Admin;
+            base.CreateModel(a);
             return a;
         }
         public UserList SelectAll()

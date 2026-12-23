@@ -13,7 +13,7 @@ namespace ViewModel
         private BaseEntity entity;
         private CreateSql createSql;
         public ChangeEntity(CreateSql createSql, BaseEntity entity) { this.createSql = createSql; this.entity = entity; }
-        public BaseEntity Entity { get; set; }
-        public CreateSql CreateSql { get; set; }
+        public BaseEntity Entity { get => entity; set => entity = value; }
+        public CreateSql CreateSql { get => createSql; set => createSql = value; }
     }
 }

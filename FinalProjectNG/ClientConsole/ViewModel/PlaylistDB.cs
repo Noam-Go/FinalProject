@@ -81,19 +81,22 @@ namespace ViewModel
         protected override string CreateInsertSQL(BaseEntity entity)
         {
             Playlist playlist = entity as Playlist;
-            return $"INSERT INTO PlaylistsTbl (Name, CreationDate, OwnerId) VALUES (N'{playlist.Name}', '{playlist.CreationDate}', {playlist.Owner?.Id})";
+            return $"INSERT INTO PlaylistsTbl (Name, CreationDate, OwnerId) " +
+                   $"VALUES (N'{playlist.Name}', '{playlist.CreationDate:yyyy-MM-dd}', {playlist.Owner.Id})";
         }
 
         protected override string CreateUpdateSQL(BaseEntity entity)
         {
             Playlist playlist = entity as Playlist;
-            return $"UPDATE PlaylistsTbl SET Name = N'{playlist.Name}', CreationDate = '{playlist.CreationDate}', OwnerId = {playlist.Owner?.Id} WHERE Id = {playlist.Id}";
+            return $"UPDATE PlaylistsTbl SET Name = N'{playlist.Name}', CreationDate = '{playlist.CreationDate:yyyy-MM-dd}', " +
+                   $"OwnerId = {playlist.Owner.Id} WHERE Id = {playlist.Id}";
         }
 
         protected override string CreateDeleteSQL(BaseEntity entity)
         {
             Playlist playlist = entity as Playlist;
-            return $"DELETE FROM PlaylistsTbl WHERE Id = {playlist.Id}; Delete from PlaylistSongsTbl where PlaylistId = {playlist.Id}";
+            return $"DELETE FROM PlaylistSongsTbl WHERE PlaylistId = {playlist.Id}; " +
+                   $"DELETE FROM PlaylistsTbl WHERE Id = {playlist.Id}";
         }
     }
 }

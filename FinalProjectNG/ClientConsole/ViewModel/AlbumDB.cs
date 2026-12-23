@@ -90,19 +90,23 @@ namespace ViewModel
         protected override string CreateInsertSQL(BaseEntity entity)
         {
             Album album = entity as Album;
-            return $"INSERT INTO AlbumsTbl (Name, ReleaseType, ReleaseDate, ArtistId) VALUES (N'{album.Name}', '{album.ReleaseType}', '{album.ReleaseDate}', {album.Artist.Id})";
+            return $"INSERT INTO AlbumsTbl (Name, ReleaseType, ReleaseDate, ArtistId) " +
+                   $"VALUES (N'{album.Name}', {(int)album.ReleaseType}, '{album.ReleaseDate:yyyy-MM-dd}', {album.Artist.Id})";
         }
 
         protected override string CreateUpdateSQL(BaseEntity entity)
         {
             Album album = entity as Album;
-            return $"UPDATE AlbumsTbl SET Name = N'{album.Name}', ReleaseType = '{album.ReleaseType}', ReleaseDate = '{album.ReleaseDate}', ArtistId = {album.Artist.Id} WHERE Id = {album.Id}";
+            return $"UPDATE AlbumsTbl SET Name = N'{album.Name}', ReleaseType = {(int)album.ReleaseType}, " +
+                   $"ReleaseDate = '{album.ReleaseDate:yyyy-MM-dd}', ArtistId = {album.Artist.Id} WHERE Id = {album.Id}";
         }
 
         protected override string CreateDeleteSQL(BaseEntity entity)
         {
             Album album = entity as Album;
-            return $"DELETE FROM AlbumsTbl WHERE Id = {album.Id}; Delete * From SongsTbl where AlbumId = {album.Id}";
+            return $"DELETE FROM PlaylistSongsTbl WHERE SongId IN (SELECT Id FROM SongsTbl WHERE AlbumId = {album.Id}); " +
+                   $"DELETE FROM SongsTbl WHERE AlbumId = {album.Id}; " +
+                   $"DELETE FROM AlbumsTbl WHERE Id = {album.Id}";
         }
     }
 }

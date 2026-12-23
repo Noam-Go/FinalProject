@@ -87,19 +87,24 @@ namespace ViewModel
         protected override string CreateInsertSQL(BaseEntity entity)
         {
             Song song = entity as Song;
-            return $"INSERT INTO SongsTbl (Name, FilePath, DurationSecs, ReleaseDate, ArtistId, AlbumId, GenreId) VALUES (N'{song.Name}', N'{song.FilePath}', {song.DurationSeconds}, '{song.ReleaseDate}', {song.Artist?.Id}, {song.Album?.Id}, {song.Genre?.Id})";
+            string albumId = song.Album != null ? song.Album.Id.ToString() : "NULL";
+            return $"INSERT INTO SongsTbl (Name, FilePath, DurationSecs, ReleaseDate, ArtistId, AlbumId, GenreId) " +
+                   $"VALUES (N'{song.Name}', N'{song.FilePath}', {song.DurationSeconds}, '{song.ReleaseDate:yyyy-MM-dd}', {song.Artist.Id}, {albumId}, {song.Genre.Id})";
         }
 
         protected override string CreateUpdateSQL(BaseEntity entity)
         {
             Song song = entity as Song;
-            return $"UPDATE SongsTbl SET Name = N'{song.Name}', FilePath = N'{song.FilePath}', DurationSecs = {song.DurationSeconds}, ReleaseDate = '{song.ReleaseDate}', ArtistId = {song.Artist?.Id}, AlbumId = {song.Album?.Id}, GenreId = {song.Genre?.Id} WHERE Id = {song.Id}";
+            string albumId = song.Album != null ? song.Album.Id.ToString() : "NULL";
+            return $"UPDATE SongsTbl SET Name = N'{song.Name}', FilePath = N'{song.FilePath}', DurationSecs = {song.DurationSeconds}, " +
+                   $"ReleaseDate = '{song.ReleaseDate:yyyy-MM-dd}', ArtistId = {song.Artist.Id}, AlbumId = {albumId}, GenreId = {song.Genre.Id} WHERE Id = {song.Id}";
         }
 
         protected override string CreateDeleteSQL(BaseEntity entity)
         {
             Song song = entity as Song;
-            return $"DELETE FROM SongsTbl WHERE Id = {song.Id}";
+            return $"DELETE FROM PlaylistSongsTbl WHERE SongId = {song.Id}; " +
+                   $"DELETE FROM SongsTbl WHERE Id = {song.Id}";
         }
     }
 }

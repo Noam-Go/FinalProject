@@ -63,17 +63,44 @@ namespace ViewModel
             }
             return null;
         }
+        public override void Insert(BaseEntity entity)
+        {
+            BaseEntity reqEntity = this.NewEntity();
+            if (entity != null && entity.GetType() == reqEntity.GetType())
+            {
+                inserted.Add(new ChangeEntity(base.CreateInsertSQL, entity));
+                inserted.Add(new ChangeEntity(this.CreateInsertSQL, entity));
+            }
+        }
+
+        public override void Update(BaseEntity entity)
+        {
+            BaseEntity reqEntity = this.NewEntity();
+            if (entity != null && entity.GetType() == reqEntity.GetType())
+            {
+                updated.Add(new ChangeEntity(base.CreateUpdateSQL, entity));
+            }
+        }
+
         protected override string CreateInsertSQL(BaseEntity entity)
         {
             Listener listener = entity as Listener;
-            return $"INSERT INTO ListenersTbl (Username, Email) VALUES (N'{listener.Username}', N'{listener.Email}')";
+            return $"INSERT INTO ListenersTbl (Id) VALUES ({listener.Id})";
         }
 
-        protected override string CreateUpdateSQL(BaseEntity entity) { return ""; }
+        protected override string CreateUpdateSQL(BaseEntity entity)
+        {
+            return base.CreateUpdateSQL(entity);
+        }
+
         protected override string CreateDeleteSQL(BaseEntity entity)
         {
             Listener listener = entity as Listener;
-            return $"DELETE FROM ListenersTbl WHERE Id = {listener.Id}; Delete from ListenerFavGenresTbl where ListenerId = {listener.Id}";
+            return $"DELETE FROM ListenerFavGenresTbl WHERE ListenerId = {listener.Id}; " +
+                   $"DELETE FROM PlaylistSongsTbl WHERE PlaylistId IN (SELECT Id FROM PlaylistsTbl WHERE OwnerId = {listener.Id}); " +
+                   $"DELETE FROM PlaylistsTbl WHERE OwnerId = {listener.Id}; " +
+                   $"DELETE FROM ListenersTbl WHERE Id = {listener.Id}; " +
+                   $"DELETE FROM UsersTbl WHERE Id = {listener.Id}";
         }
     }
 }

@@ -43,33 +43,39 @@ namespace ViewModel
         protected override string CreateInsertSQL(BaseEntity entity)
         {
             User user = entity as User;
-            return $"INSERT INTO UsersTbl (Role, Username, PasswordHash, Email, Country) VALUES ('{user.Role}', N'{user.Username}', N'{user.PasswordHash}', N'{user.Email}', N'{user.Country}')";
+            return $"INSERT INTO UsersTbl (Role, Username, PasswordHash, Email, Country) " +
+                   $"VALUES ({(int)user.Role}, N'{user.Username}', N'{user.PasswordHash}', N'{user.Email}', N'{user.Country}')";
         }
 
         protected override string CreateUpdateSQL(BaseEntity entity)
         {
             User user = entity as User;
-            return $"UPDATE UsersTbl SET Role = '{user.Role}', Username = N'{user.Username}', PasswordHash = N'{user.PasswordHash}', Email = N'{user.Email}', Country = N'{user.Country}' WHERE Id = {user.Id}";
+            return $"UPDATE UsersTbl SET Role = {(int)user.Role}, Username = N'{user.Username}', " +
+                   $"PasswordHash = N'{user.PasswordHash}', Email = N'{user.Email}', Country = N'{user.Country}' WHERE Id = {user.Id}";
         }
 
         protected override string CreateDeleteSQL(BaseEntity entity)
         {
             User user = entity as User;
-            string sqlStr = $"DELETE FROM UsersTbl WHERE Id = {user.Id}";
             switch (user.Role)
             {
                 case Role.Admin:
                     throw new ArgumentException("Can't delete an Admin.");
                 case Role.Listener:
-                    sqlStr += $"; Delete From ListenerFavGenresTbl where ListenerId = {user.Id}; Delete from PlaylistSongsTbl where PlaylistId in (Select Id from PlaylistsTbl where OwnerId = {user.Id}); Delete From PlaylistsTbl where OwnerId = {user.Id}; Delete from ListenersTbl where Id = {user.Id}";
-                    break;
-                    case Role.Artist:
-                    sqlStr += $"DELETE FROM AlbumsTbl WHERE Id in (Select Id from ArtistsTbl where Id = {user.Id}); Delete From ArtistsTbl where Id = {user.Id}";
-                    break;
+                    return $"DELETE FROM ListenerFavGenresTbl WHERE ListenerId = {user.Id}; " +
+                           $"DELETE FROM PlaylistSongsTbl WHERE PlaylistId IN (SELECT Id FROM PlaylistsTbl WHERE OwnerId = {user.Id}); " +
+                           $"DELETE FROM PlaylistsTbl WHERE OwnerId = {user.Id}; " +
+                           $"DELETE FROM ListenersTbl WHERE Id = {user.Id}; " +
+                           $"DELETE FROM UsersTbl WHERE Id = {user.Id}";
+                case Role.Artist:
+                    return $"DELETE FROM PlaylistSongsTbl WHERE SongId IN (SELECT Id FROM SongsTbl WHERE ArtistId = {user.Id} OR AlbumId IN (SELECT Id FROM AlbumsTbl WHERE ArtistId = {user.Id})); " +
+                           $"DELETE FROM SongsTbl WHERE ArtistId = {user.Id} OR AlbumId IN (SELECT Id FROM AlbumsTbl WHERE ArtistId = {user.Id}); " +
+                           $"DELETE FROM AlbumsTbl WHERE ArtistId = {user.Id}; " +
+                           $"DELETE FROM ArtistsTbl WHERE Id = {user.Id}; " +
+                           $"DELETE FROM UsersTbl WHERE Id = {user.Id}";
                 default:
                     throw new ArgumentException("Invalid role");
             }
-            return sqlStr;
         }
     }
 }
