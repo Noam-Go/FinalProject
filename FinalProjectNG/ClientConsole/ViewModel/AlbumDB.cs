@@ -9,54 +9,86 @@ namespace ViewModel
 {
     public class AlbumDB : BaseDB
     {
+        private Dictionary<int, int> artistIds = new Dictionary<int, int>();
+
         protected override BaseEntity NewEntity() { return new Album(); }
+
         protected override BaseEntity CreateModel(BaseEntity entity)
         {
             Album a = entity as Album;
             a.Id = (int)reader["Id"];
-            a.Name = reader["Title"].ToString(); 
-            ArtistDB artistDB = new ArtistDB();
-            a.Artist = artistDB.SelectById((int)reader["ArtistId"]);
+            a.Name = reader["Name"].ToString();
+            a.ReleaseType = (ReleaseType)Enum.Parse(typeof(ReleaseType), reader["ReleaseType"].ToString());
             a.ReleaseDate = DateOnly.FromDateTime((DateTime)reader["ReleaseDate"]);
+            artistIds[a.Id] = (int)reader["ArtistId"];
             return a;
         }
+
         public AlbumList SelectAll()
         {
+            artistIds.Clear();
             command.CommandText = "Select * from AlbumsTbl";
-            return new AlbumList(base.Select());
+            AlbumList list = new AlbumList(base.Select());
+
+            ArtistDB artistDB = new ArtistDB();
+            foreach (Album a in list)
+            {
+                if (artistIds.ContainsKey(a.Id))
+                {
+                    a.Artist = artistDB.SelectByIdBasic(artistIds[a.Id]);
+                }
+            }
+            return list;
         }
+
         public Album SelectById(int id)
         {
-            command.CommandText = $"Select * from UsersTbl where Id={id}";
+            return SelectAll().Find(a => a.Id == id);
+        }
+
+        public Album SelectByIdBasic(int id)
+        {
+            artistIds.Clear();
+            command.CommandText = $"Select * from AlbumsTbl where Id={id}";
             List<BaseEntity> l = base.Select();
-            return l.Count == 1 ? l[0] as Album : null;
+            if (l.Count == 1)
+            {
+                Album a = l[0] as Album;
+                ArtistDB artistDB = new ArtistDB();
+                a.Artist = artistDB.SelectByIdBasic(artistIds[a.Id]);
+                return a;
+            }
+            return null;
         }
 
         public Album SelectByTitle(string title)
         {
-            command.CommandText = $"Select * from AlbumsTbl where Title='{title}'";
+            artistIds.Clear();
+            command.CommandText = $"Select * from AlbumsTbl where Name='{title}'";
             List<BaseEntity> l = base.Select();
-            return l.Count == 1 ? l[0] as Album : null;
+            if (l.Count == 1)
+            {
+                Album a = l[0] as Album;
+                ArtistDB artistDB = new ArtistDB();
+                a.Artist = artistDB.SelectByIdBasic(artistIds[a.Id]);
+                return a;
+            }
+            return null;
         }
+
         public AlbumList SelectByArtist(Artist artist)
         {
+            artistIds.Clear();
             command.CommandText = $"Select * from AlbumsTbl where ArtistId={artist.Id}";
-            return new AlbumList(base.Select());
+            AlbumList list = new AlbumList(base.Select());
+            foreach (Album a in list)
+            {
+                a.Artist = artist;
+            }
+            return list;
         }
-        public int Insert(Album album)
-        {
-            string sqlStr = $"INSERT INTO AlbumsTbl (Title, ArtistId, ReleaseDate) VALUES (N'{album.Name}', {album.Artist?.Id ?? 0}, '{album.ReleaseDate}')";
-            return base.SaveChanges(sqlStr);
-        }
-        public int Update(Album album)
-        {
-            string sqlStr = $"UPDATE AlbumsTbl SET Title = N'{album.Name}', ArtistId = {album.Artist?.Id ?? 0}, ReleaseDate = '{album.ReleaseDate}' WHERE Id = {album.Id}";
-            return base.SaveChanges(sqlStr);
-        }
-        public int Delete(Album album)
-        {
-            string sqlStr = $"DELETE FROM AlbumsTbl WHERE Id = {album.Id}";
-            return base.SaveChanges(sqlStr);
-        }
+        protected override string CreateInsertSQL(BaseEntity entity) { return ""; }
+        protected override string CreateUpdateSQL(BaseEntity entity) { return ""; }
+        protected override string CreateDeleteSQL(BaseEntity entity) { return ""; }
     }
 }

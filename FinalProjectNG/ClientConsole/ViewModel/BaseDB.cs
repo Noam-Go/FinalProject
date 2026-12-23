@@ -51,13 +51,50 @@ namespace ViewModel
             }
             return list;
         }
-        protected int SaveChanges(string command_text)
+        protected List<ChangeEntity> inserted = new List<ChangeEntity>();
+        protected List<ChangeEntity> updated = new List<ChangeEntity>();
+        protected List<ChangeEntity> deleted = new List<ChangeEntity>();
+        protected abstract string CreateInsertSQL(BaseEntity entity);
+        protected abstract string CreateUpdateSQL(BaseEntity entity);
+        protected abstract string CreateDeleteSQL(BaseEntity entity);
+        public virtual void Insert(BaseEntity entity)
         {
-            int records = 0;
-            try { command.CommandText = command_text; connection.Open(); }
-            catch (Exception e) { System.Diagnostics.Debug.WriteLine(e.Message + "\nSQL: " + command.CommandText); }
+            BaseEntity reqEntity = this.NewEntity();
+            if (entity != null && entity.GetType() == reqEntity.GetType())
+                inserted.Add(new ChangeEntity(this.CreateInsertSQL, entity));
+        }
+        public virtual void Update(BaseEntity entity)
+        {
+            BaseEntity reqEntity = this.NewEntity();
+            if (entity != null && entity.GetType() == reqEntity.GetType())
+                updated.Add(new ChangeEntity(this.CreateUpdateSQL, entity));
+        }
+        public virtual void Delete(BaseEntity entity)
+        {
+            BaseEntity reqEntity = this.NewEntity();
+            if (entity != null && entity.GetType() == reqEntity.GetType())
+                deleted.Add(new ChangeEntity(this.CreateDeleteSQL, entity));
+        }
+
+        public int SaveChanges()
+        {
+            int records_affected = 0;
+            try
+            {
+                connection.Open();
+                foreach (ChangeEntity item in inserted)
+                {
+                    command.CommandText = item.CreateSql(item.Entity);
+                    records_affected += command.ExecuteNonQuery();
+                    command.CommandText = "SELECT SCOPE_IDENTITY()";
+                    object scalar = command.ExecuteScalar();
+                    if (scalar != null && scalar != DBNull.Value) item.Entity.Id = Convert.ToInt32(scalar);
+                }
+            }
+            catch (Exception e)
+            { System.Diagnostics.Debug.WriteLine(e.Message + "\nSQL: " + command.CommandText); }
             finally { if (connection.State == ConnectionState.Open) connection.Close(); }
-            return records;
+            return records_affected;
         }
     }
 }

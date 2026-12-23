@@ -96,6 +96,7 @@
     <Compile Include="ViewModel\AlbumDB.cs" />
     <Compile Include="ViewModel\ArtistDB.cs" />
     <Compile Include="ViewModel\BaseDB.cs" />
+    <Compile Include="ViewModel\ChangeEntity.cs" />
     <Compile Include="ViewModel\GenreDB.cs" />
     <Compile Include="ViewModel\ListenerDB.cs" />
     <Compile Include="ViewModel\PlaylistDB.cs" />

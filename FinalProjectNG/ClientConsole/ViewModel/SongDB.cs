@@ -9,52 +9,83 @@ namespace ViewModel
 {
     public class SongDB : BaseDB
     {
-        protected override BaseEntity NewEntity() { return new Album(); }
+        private Dictionary<int, int> artistIds = new Dictionary<int, int>();
+        private Dictionary<int, int> albumIds = new Dictionary<int, int>();
+        private Dictionary<int, int> genreIds = new Dictionary<int, int>();
+
+        protected override BaseEntity NewEntity() { return new Song(); }
+
         protected override BaseEntity CreateModel(BaseEntity entity)
         {
             Song s = entity as Song;
             s.Id = (int)reader["Id"];
-            s.Name = reader["Title"].ToString();
-            ArtistDB artistDB = new ArtistDB();
-            s.Artist = artistDB.SelectById((int)reader["ArtistId"]);
-            AlbumDB albumDB = new AlbumDB();
-            s.Album = albumDB.SelectById((int)reader["AlbumId"]);
+            s.Name = reader["Name"].ToString();
             s.FilePath = reader["FilePath"].ToString();
             s.DurationSeconds = (int)reader["DurationSecs"];
             s.ReleaseDate = DateOnly.FromDateTime((DateTime)reader["ReleaseDate"]);
+            artistIds[s.Id] = (int)reader["ArtistId"];
+            genreIds[s.Id] = (int)reader["GenreId"];
+            if (reader["AlbumId"] != DBNull.Value)
+            {
+                albumIds[s.Id] = (int)reader["AlbumId"];
+            }
             return s;
         }
+
+        private void ClearDicts()
+        {
+            artistIds.Clear();
+            albumIds.Clear();
+            genreIds.Clear();
+        }
+
+        private void LinkObjects(SongList list)
+        {
+            ArtistDB artistDB = new ArtistDB();
+            AlbumDB albumDB = new AlbumDB();
+            GenreList allGenres = new GenreDB().SelectAll();
+
+            foreach (Song s in list)
+            {
+                if (artistIds.ContainsKey(s.Id))
+                {
+                    s.Artist = artistDB.SelectByIdBasic(artistIds[s.Id]);
+                }
+                if (albumIds.ContainsKey(s.Id))
+                {
+                    s.Album = albumDB.SelectByIdBasic(albumIds[s.Id]);
+                }
+                if (genreIds.ContainsKey(s.Id))
+                {
+                    s.Genre = allGenres.Find(g => g.Id == genreIds[s.Id]);
+                }
+            }
+        }
+
         public SongList SelectAll()
         {
+            ClearDicts();
             command.CommandText = "Select * from SongsTbl";
-            return new SongList(base.Select());
+            SongList list = new SongList(base.Select());
+            LinkObjects(list);
+            return list;
         }
+
         public Song SelectById(int id)
         {
-            command.CommandText = $"Select * from SongsTbl where Id={id}";
-            List<BaseEntity> l = base.Select();
-            return l.Count == 1 ? l[0] as Song : null;
+            return SelectAll().Find(s => s.Id == id);
         }
-        public Song SelectByName(string name)
+
+        public SongList SelectByPlaylist(int playlistId)
         {
-            command.CommandText = $"Select * from SongsTbl where Name='{name}'";
-            List<BaseEntity> l = base.Select();
-            return l.Count == 1 ? l[0] as Song : null;
+            ClearDicts();
+            command.CommandText = $"Select * from SongsTbl where Id in (Select SongId from PlaylistSongsTbl where PlaylistId={playlistId})";
+            SongList list = new SongList(base.Select());
+            LinkObjects(list);
+            return list;
         }
-        public int Insert(Song song)
-        {
-            string sqlStr = $"INSERT INTO SongsTbl (Name, ArtistId, AlbumId, FilePath, DurationSecs, ReleaseDate) VALUES (N'{song.Name}', {song.Artist?.Id ?? 0}, {song.Album?.Id ?? 0}, N'{song.FilePath}', {song.DurationSeconds}, '{song.ReleaseDate}')";
-            return base.SaveChanges(sqlStr);
-        }
-        public int Update(Song song)
-        {
-            string sqlStr = $"UPDATE SongsTbl SET Name = N'{song.Name}', ArtistId = {song.Artist?.Id ?? 0}, AlbumId = {song.Album?.Id ?? 0}, FilePath = N'{song.FilePath}', DurationSecs = {song.DurationSeconds}, ReleaseDate = '{song.ReleaseDate}' WHERE Id = {song.Id}";
-            return base.SaveChanges(sqlStr);
-        }
-        public int Delete(Song song)
-        {
-            string sqlStr = $"DELETE FROM SongsTbl WHERE Id = {song.Id}; DELETE FROM PlaylistSongsTbl WHERE SongId = {song.Id}";
-            return base.SaveChanges(sqlStr);
-        }
+        protected override string CreateInsertSQL(BaseEntity entity) { return ""; }
+        protected override string CreateUpdateSQL(BaseEntity entity) { return ""; }
+        protected override string CreateDeleteSQL(BaseEntity entity) { return ""; }
     }
 }

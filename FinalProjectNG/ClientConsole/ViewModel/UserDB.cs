@@ -40,33 +40,8 @@ namespace ViewModel
             List<BaseEntity> l = base.Select();
             return l.Count == 1 ? l[0] as User : null;
         }
-        public int Insert(User user)
-        {
-            string sqlStr = $"INSERT INTO UsersTbl (Role, Username, PasswordHash, Email, Country) VALUES " +
-                $"({(int)user.Role}, N'{user.Username}', N'{user.PasswordHash}', N'{user.Email}', N'{user.Country}')";
-            return base.SaveChanges(sqlStr);
-        }
-        public int Update(User user)
-        {
-            string sqlStr = $"UPDATE UsersTbl SET Role = {(int)user.Role}, Username = N'{user.Username}', " +
-                $"PasswordHash = N'{user.PasswordHash}', Email = N'{user.Email}', Country = N'{user.Country}' " +
-                $"WHERE Id = {user.Id}";
-            return base.SaveChanges(sqlStr);
-        }
-        public int Delete(User user)
-        {
-            string sqlStr = $"DELETE FROM UsersTbl WHERE Id = {user.Id}";
-            switch (user.Role)
-            {
-                case Role.Admin:
-                    throw new Exception("Cannot delete an Admin user.");
-                case Role.Listener:
-                    sqlStr += $"; DELETE FROM ListenersTbl WHERE Id = {user.Id}"; break;
-                case Role.Artist:
-                    sqlStr += $"; DELETE FROM ArtistsTbl WHERE Id = {user.Id}"; break;
-                default: throw new Exception("Unknown role.");
-            }
-            return base.SaveChanges(sqlStr);
-        }
+        protected override string CreateInsertSQL(BaseEntity entity) { return ""; }
+        protected override string CreateUpdateSQL(BaseEntity entity) { return ""; }
+        protected override string CreateDeleteSQL(BaseEntity entity) { return ""; }
     }
 }

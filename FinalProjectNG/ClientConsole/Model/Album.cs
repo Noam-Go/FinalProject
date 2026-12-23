@@ -23,5 +23,5 @@ namespace Model
         }
         public Album() { }
     }
-    public enum ReleaseType { Album, EP, Single }
+    public enum ReleaseType { Single, EP, Album }
 }

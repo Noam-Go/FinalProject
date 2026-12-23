@@ -10,43 +10,64 @@ namespace ViewModel
     public class ArtistDB : UserDB
     {
         protected override BaseEntity NewEntity() { return new Artist(); }
+
         protected override BaseEntity CreateModel(BaseEntity entity)
         {
             Artist a = entity as Artist;
-
+            base.CreateModel(a);
+            a.StageName = reader["StageName"].ToString();
+            a.Bio = reader["Bio"].ToString();
+            a.ListenerCount = (int)reader["ListenerCount"];
+            a.IsApproved = (bool)reader["IsApproved"];
             return a;
         }
-        public ArtistList SelectAll()
+
+        public new ArtistList SelectAll()
         {
-            command.CommandText = "Select * from UsersTbl";
-            return new ArtistList(base.Select());
+            command.CommandText =
+                "Select UsersTbl.*, ArtistsTbl.StageName, ArtistsTbl.Bio, ArtistsTbl.ListenerCount, ArtistsTbl.IsApproved " +
+                "from UsersTbl inner join ArtistsTbl on UsersTbl.Id = ArtistsTbl.Id";
+            ArtistList list = new ArtistList(base.Select());
+
+            AlbumDB albumDB = new AlbumDB();
+            foreach (Artist a in list)
+            {
+                a.Albums = albumDB.SelectByArtist(a);
+            }
+            return list;
         }
-        public Artist SelectById(int id)
+
+        public Artist SelectByIdBasic(int id)
         {
-            command.CommandText = $"Select * from UsersTbl where Id={id}";
+            command.CommandText =
+                "Select UsersTbl.*, ArtistsTbl.StageName, ArtistsTbl.Bio, ArtistsTbl.ListenerCount, ArtistsTbl.IsApproved " +
+                $"from UsersTbl inner join ArtistsTbl on UsersTbl.Id = ArtistsTbl.Id where UsersTbl.Id={id}";
             List<BaseEntity> l = base.Select();
             return l.Count == 1 ? l[0] as Artist : null;
         }
-        public Artist SelectByUsername(string uname)
+
+        public new Artist SelectById(int id)
         {
-            command.CommandText = $"Select * from UsersTbl where Username='{uname}'";
+            return SelectAll().Find(a => a.Id == id);
+        }
+
+        public new Artist SelectByUsername(string uname)
+        {
+            command.CommandText =
+                "Select UsersTbl.*, ArtistsTbl.StageName, ArtistsTbl.Bio, ArtistsTbl.ListenerCount, ArtistsTbl.IsApproved " +
+                $"from UsersTbl inner join ArtistsTbl on UsersTbl.Id = ArtistsTbl.Id where UsersTbl.Username='{uname}'";
             List<BaseEntity> l = base.Select();
-            return l.Count == 1 ? l[0] as Artist : null;
+            if (l.Count == 1)
+            {
+                Artist a = l[0] as Artist;
+                AlbumDB albumDB = new AlbumDB();
+                a.Albums = albumDB.SelectByArtist(a);
+                return a;
+            }
+            return null;
         }
-        public int Insert(Artist artist)
-        {
-            string sqlStr = $"INSERT INTO ArtistsTbl (StageName, Bio) VALUES (N'{artist.StageName}', N'{artist.Bio}')";
-            return base.SaveChanges(sqlStr);
-        }
-        public int Update(Artist artist)
-        {
-            string sqlStr = $"UPDATE ArtistsTbl SET StageName = N'{artist.StageName}', Bio = N'{artist.Bio}' WHERE Id = {artist.Id}";
-            return base.SaveChanges(sqlStr);
-        }
-        public int Delete(Artist artist)
-        {
-            string sqlStr = $"DELETE FROM ArtistsTbl WHERE Id = {artist.Id}; Delete from AlbumsTbl where ArtistId = {artist.Id}";
-            return base.SaveChanges(sqlStr);
-        }
+        protected override string CreateInsertSQL(BaseEntity entity) { return ""; }
+        protected override string CreateUpdateSQL(BaseEntity entity) { return ""; }
+        protected override string CreateDeleteSQL(BaseEntity entity) { return ""; }
     }
 }

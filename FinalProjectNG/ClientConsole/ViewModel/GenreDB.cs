@@ -10,54 +10,80 @@ namespace ViewModel
 {
     public class GenreDB : BaseDB
     {
+        private Dictionary<int, int> parents = new Dictionary<int, int>();
+
         protected override BaseEntity NewEntity() { return new Genre(); }
+
         protected override BaseEntity CreateModel(BaseEntity entity)
         {
             Genre g = entity as Genre;
+            g.Id = (int)reader["Id"];
             g.Name = reader["Name"].ToString();
-            g.ParentGenre = SelectById((int)reader["ParentGenreId"]);
+            if (reader["ParentId"] != DBNull.Value)
+            {
+                parents[g.Id] = (int)reader["ParentId"];
+            }
             return g;
         }
+
+        private void LinkParents(GenreList list)
+        {
+            foreach (Genre g in list)
+            {
+                if (parents.ContainsKey(g.Id))
+                {
+                    Genre parent = list.Find(p => p.Id == parents[g.Id]);
+                    if (parent != null)
+                    {
+                        g.ParentGenre = parent;
+                        if (parent.SubGenres == null) parent.SubGenres = new GenreList();
+                        if (!parent.SubGenres.Contains(g)) parent.SubGenres.Add(g);
+                    }
+                }
+            }
+        }
+
         public GenreList SelectAll()
         {
+            parents.Clear();
             command.CommandText = "Select * from GenresTbl";
             GenreList list = new GenreList(base.Select());
+            LinkParents(list);
             return list;
         }
-        public GenreList SelectByListener(int id)
-        {
-            command.CommandText = $"Select * from GenresTbl where Id in (Select GenreId from ListenerFavGenresTbl where ListenerId={id})";
-            GenreList list = new GenreList(base.Select()), all = SelectAll(), result = new GenreList();
-            foreach (Genre g in list) { if (all.Find(x => x.Id == g.Id) != null) result.Add(g); }
-            return result;
-        }
-        public GenreList SelectByParent(Genre g)
-        {
-            command.CommandText = $"Select * from GenresTbl where ParentGenreId={g.Id}";
-            GenreList list = new GenreList(base.Select());
-            foreach (Genre s in list) s.ParentGenre = g;
-            return list;
-        }
+
         public Genre SelectById(int id)
         {
-            command.CommandText = $"Select * from UsersTbl where Id={id}";
-            List<BaseEntity> l = base.Select();
-            return l.Count == 1 ? l[0] as Genre : null;
+            return SelectAll().Find(g => g.Id == id);
         }
-        public int Insert(Genre genre)
+
+        public GenreList SelectByParent(Genre g)
         {
-            string sqlStr = $"INSERT INTO GenresTbl (Name, ParentGenreId) VALUES (N'{genre.Name}', {genre.ParentGenre?.Id ?? 0})";
-            return base.SaveChanges(sqlStr);
+            parents.Clear();
+            command.CommandText = $"Select * from GenresTbl where ParentId={g.Id}";
+            GenreList list = new GenreList(base.Select());
+            foreach (Genre sub in list)
+            {
+                sub.ParentGenre = g;
+            }
+            return list;
         }
-        public int Update(Genre genre)
+
+        public GenreList SelectByListener(int id)
         {
-            string sqlStr = $"UPDATE GenresTbl SET Name = N'{genre.Name}', ParentGenreId = {genre.ParentGenre?.Id ?? 0} WHERE Id = {genre.Id}";
-            return base.SaveChanges(sqlStr);
+            GenreList all = SelectAll();
+            command.CommandText = $"Select * from GenresTbl where Id in (Select GenreId from ListenerFavGenresTbl where ListenerId={id})";
+            GenreList favs = new GenreList(base.Select());
+
+            GenreList result = new GenreList();
+            foreach (Genre g in all)
+            {
+                if (favs.Any(f => f.Id == g.Id)) result.Add(g);
+            }
+            return result;
         }
-        public int Delete(Genre genre)
-        {
-            string sqlStr = $"DELETE FROM GenresTbl WHERE Id = {genre.Id}; DELETE FROM ListenerFavGenresTbl WHERE GenreId = {genre.Id}";
-            return base.SaveChanges(sqlStr);
-        }
+        protected override string CreateInsertSQL(BaseEntity entity) { return ""; }
+        protected override string CreateUpdateSQL(BaseEntity entity) { return ""; }
+        protected override string CreateDeleteSQL(BaseEntity entity) { return ""; }
     }
 }

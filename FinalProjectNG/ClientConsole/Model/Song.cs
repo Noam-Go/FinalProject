@@ -26,5 +26,6 @@ namespace Model
             DurationSeconds = durationSeconds;
             ReleaseDate = releaseDate;
         }
+        public Song() { }
     }
 }
