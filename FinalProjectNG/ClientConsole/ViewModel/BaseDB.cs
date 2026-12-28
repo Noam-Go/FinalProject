@@ -33,7 +33,7 @@ namespace ViewModel
         }
         protected abstract string CreateInsertSQL(BaseEntity entity);
         protected abstract string CreateUpdateSQL(BaseEntity entity);
-        protected abstract string CreateDeleteSQL(BaseEntity entity);
+        protected abstract string CreateDeleteSQL(BaseEntity entity);        
         protected List<BaseEntity> Select()
         {
             List<BaseEntity> list = new List<BaseEntity>();
