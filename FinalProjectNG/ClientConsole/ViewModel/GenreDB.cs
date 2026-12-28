@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using System.Data;
+using System.Data.SqlClient;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -82,26 +83,31 @@ namespace ViewModel
             }
             return result;
         }
-        protected override string CreateInsertSQL(BaseEntity entity)
+        protected override void CreateInsertSQL(BaseEntity entity, SqlCommand cmd)
         {
             Genre genre = entity as Genre;
-            string parentId = genre.ParentGenre != null ? genre.ParentGenre.Id.ToString() : "NULL";
-            return $"INSERT INTO GenresTbl (Name, ParentId) VALUES (N'{genre.Name}', {parentId})";
+            if (genre == null) return;
+            cmd.CommandText = "INSERT INTO GenresTbl (Name, ParentId) VALUES (@Name, @ParentId)";
+            cmd.Parameters.AddWithValue("@Name", genre.Name ?? string.Empty);
+            cmd.Parameters.AddWithValue("@ParentId", (object)genre.ParentGenre?.Id ?? DBNull.Value);
         }
-
-        protected override string CreateUpdateSQL(BaseEntity entity)
+        protected override void CreateUpdateSQL(BaseEntity entity, SqlCommand cmd)
         {
             Genre genre = entity as Genre;
-            string parentId = genre.ParentGenre != null ? genre.ParentGenre.Id.ToString() : "NULL";
-            return $"UPDATE GenresTbl SET Name = N'{genre.Name}', ParentId = {parentId} WHERE Id = {genre.Id}";
+            if (genre == null) return;
+            cmd.CommandText = "UPDATE GenresTbl SET Name = @Name, ParentId = @ParentId WHERE Id = @Id";
+            cmd.Parameters.AddWithValue("@Name", genre.Name ?? string.Empty);
+            cmd.Parameters.AddWithValue("@ParentId", (object)genre.ParentGenre?.Id ?? DBNull.Value);
+            cmd.Parameters.AddWithValue("@Id", genre.Id);
         }
-
-        protected override string CreateDeleteSQL(BaseEntity entity)
+        protected override void CreateDeleteSQL(BaseEntity entity, SqlCommand cmd)
         {
             Genre genre = entity as Genre;
-            return $"DELETE FROM ListenerFavGenresTbl WHERE GenreId = {genre.Id}; " +
-                   $"UPDATE GenresTbl SET ParentId = NULL WHERE ParentId = {genre.Id}; " +
-                   $"DELETE FROM GenresTbl WHERE Id = {genre.Id}";
+            if (genre == null) return;
+            cmd.CommandText = "DELETE FROM ListenerFavGenresTbl WHERE GenreId = @Id; " +
+                "UPDATE GenresTbl SET ParentId = NULL WHERE ParentId = @Id; " +
+                "DELETE FROM GenresTbl WHERE Id = @Id";
+            cmd.Parameters.AddWithValue("@Id", genre.Id);
         }
     }
 }

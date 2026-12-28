@@ -1,6 +1,7 @@
 ﻿using Model;
 using System;
 using System.Collections.Generic;
+using System.Data.SqlClient;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -81,27 +82,42 @@ namespace ViewModel
             LinkObjects(list);
             return list;
         }
-        protected override string CreateInsertSQL(BaseEntity entity)
+        protected override void CreateInsertSQL(BaseEntity entity, SqlCommand cmd)
         {
             Song song = entity as Song;
-            string albumId = song.Album != null ? song.Album.Id.ToString() : "NULL";
-            return $"INSERT INTO SongsTbl (Name, FilePath, DurationSecs, ReleaseDate, ArtistId, AlbumId, GenreId) " +
-                   $"VALUES (N'{song.Name}', N'{song.FilePath}', {song.DurationSeconds}, '{song.ReleaseDate:yyyy-MM-dd}', {song.Artist.Id}, {albumId}, {song.Genre.Id})";
+            if (song == null) return;
+            cmd.CommandText = "INSERT INTO SongsTbl (Name, FilePath, DurationSecs, ReleaseDate, ArtistId, AlbumId, GenreId) " +
+                              "VALUES (@Name, @FilePath, @DurationSecs, @ReleaseDate, @ArtistId, @AlbumId, @GenreId)";
+            cmd.Parameters.AddWithValue("@Name", song.Name ?? string.Empty);
+            cmd.Parameters.AddWithValue("@FilePath", song.FilePath ?? string.Empty);
+            cmd.Parameters.AddWithValue("@DurationSecs", song.DurationSeconds);
+            cmd.Parameters.AddWithValue("@ReleaseDate", song.ReleaseDate.ToDateTime(TimeOnly.MinValue));
+            cmd.Parameters.AddWithValue("@ArtistId", song.Artist.Id);
+            cmd.Parameters.AddWithValue("@AlbumId", (object)song.Album?.Id ?? DBNull.Value);
+            cmd.Parameters.AddWithValue("@GenreId", song.Genre.Id);
+        }
+        protected override void CreateUpdateSQL(BaseEntity entity, SqlCommand cmd)
+        {
+            Song song = entity as Song;
+            if (song == null) return;
+            cmd.CommandText = "UPDATE SongsTbl SET Name = @Name, FilePath = @FilePath, DurationSecs = @DurationSecs, " +
+                "ReleaseDate = @ReleaseDate, ArtistId = @ArtistId, AlbumId = @AlbumId, GenreId = @GenreId WHERE Id = @Id";
+            cmd.Parameters.AddWithValue("@Name", song.Name ?? string.Empty);
+            cmd.Parameters.AddWithValue("@FilePath", song.FilePath ?? string.Empty);
+            cmd.Parameters.AddWithValue("@DurationSecs", song.DurationSeconds);
+            cmd.Parameters.AddWithValue("@ReleaseDate", song.ReleaseDate.ToDateTime(TimeOnly.MinValue));
+            cmd.Parameters.AddWithValue("@ArtistId", song.Artist.Id);
+            cmd.Parameters.AddWithValue("@AlbumId", (object)song.Album?.Id ?? DBNull.Value);
+            cmd.Parameters.AddWithValue("@GenreId", song.Genre.Id);
+            cmd.Parameters.AddWithValue("@Id", song.Id);
         }
 
-        protected override string CreateUpdateSQL(BaseEntity entity)
+        protected override void CreateDeleteSQL(BaseEntity entity, SqlCommand cmd)
         {
             Song song = entity as Song;
-            string albumId = song.Album != null ? song.Album.Id.ToString() : "NULL";
-            return $"UPDATE SongsTbl SET Name = N'{song.Name}', FilePath = N'{song.FilePath}', DurationSecs = {song.DurationSeconds}, " +
-                   $"ReleaseDate = '{song.ReleaseDate:yyyy-MM-dd}', ArtistId = {song.Artist.Id}, AlbumId = {albumId}, GenreId = {song.Genre.Id} WHERE Id = {song.Id}";
-        }
-
-        protected override string CreateDeleteSQL(BaseEntity entity)
-        {
-            Song song = entity as Song;
-            return $"DELETE FROM PlaylistSongsTbl WHERE SongId = {song.Id}; " +
-                   $"DELETE FROM SongsTbl WHERE Id = {song.Id}";
+            if (song == null) return;
+            cmd.CommandText = "DELETE FROM PlaylistSongsTbl WHERE SongId = @Id; DELETE FROM SongsTbl WHERE Id = @Id";
+            cmd.Parameters.AddWithValue("@Id", song.Id);
         }
     }
 }

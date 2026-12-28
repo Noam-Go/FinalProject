@@ -1,6 +1,7 @@
 ﻿using Model;
 using System;
 using System.Collections.Generic;
+using System.Data.SqlClient;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -85,29 +86,41 @@ namespace ViewModel
                 updated.Add(new ChangeEntity(this.CreateUpdateSQL, entity));
             }
         }
-
-        protected override string CreateInsertSQL(BaseEntity entity)
+        protected override void CreateInsertSQL(BaseEntity entity, SqlCommand cmd)
         {
             Artist artist = entity as Artist;
-            return $"INSERT INTO ArtistsTbl (Id, StageName, Bio, ListenerCount, IsApproved) " +
-                   $"VALUES ({artist.Id}, N'{artist.StageName}', N'{artist.Bio}', {artist.ListenerCount}, {(artist.IsApproved ? 1 : 0)})";
+            if (artist == null) return;
+            cmd.CommandText = "INSERT INTO ArtistsTbl (Id, StageName, Bio, ListenerCount, IsApproved) " +
+                              "VALUES (@Id, @StageName, @Bio, @ListenerCount, @IsApproved)";
+            cmd.Parameters.AddWithValue("@Id", artist.Id);
+            cmd.Parameters.AddWithValue("@StageName", artist.StageName ?? string.Empty);
+            cmd.Parameters.AddWithValue("@Bio", artist.Bio ?? string.Empty);
+            cmd.Parameters.AddWithValue("@ListenerCount", artist.ListenerCount);
+            cmd.Parameters.AddWithValue("@IsApproved", artist.IsApproved);
         }
-
-        protected override string CreateUpdateSQL(BaseEntity entity)
+        protected override void CreateUpdateSQL(BaseEntity entity, SqlCommand cmd)
         {
             Artist artist = entity as Artist;
-            return $"UPDATE ArtistsTbl SET StageName = N'{artist.StageName}', Bio = N'{artist.Bio}', " +
-                   $"ListenerCount = {artist.ListenerCount}, IsApproved = {(artist.IsApproved ? 1 : 0)} WHERE Id = {artist.Id}";
+            if (artist == null) return;
+            cmd.CommandText = "UPDATE ArtistsTbl SET StageName = @StageName, Bio = @Bio, " +
+                              "ListenerCount = @ListenerCount, IsApproved = @IsApproved WHERE Id = @Id";
+            cmd.Parameters.AddWithValue("@StageName", artist.StageName ?? string.Empty);
+            cmd.Parameters.AddWithValue("@Bio", artist.Bio ?? string.Empty);
+            cmd.Parameters.AddWithValue("@ListenerCount", artist.ListenerCount);
+            cmd.Parameters.AddWithValue("@IsApproved", artist.IsApproved);
+            cmd.Parameters.AddWithValue("@Id", artist.Id);
         }
-
-        protected override string CreateDeleteSQL(BaseEntity entity)
+        protected override void CreateDeleteSQL(BaseEntity entity, SqlCommand cmd)
         {
             Artist artist = entity as Artist;
-            return $"DELETE FROM PlaylistSongsTbl WHERE SongId IN (SELECT Id FROM SongsTbl WHERE ArtistId = {artist.Id} OR AlbumId IN (SELECT Id FROM AlbumsTbl WHERE ArtistId = {artist.Id})); " +
-                   $"DELETE FROM SongsTbl WHERE ArtistId = {artist.Id} OR AlbumId IN (SELECT Id FROM AlbumsTbl WHERE ArtistId = {artist.Id}); " +
-                   $"DELETE FROM AlbumsTbl WHERE ArtistId = {artist.Id}; " +
-                   $"DELETE FROM ArtistsTbl WHERE Id = {artist.Id}; " +
-                   $"DELETE FROM UsersTbl WHERE Id = {artist.Id}";
+            if (artist == null) return;
+            cmd.CommandText =
+                "DELETE FROM PlaylistSongsTbl WHERE SongId IN (SELECT Id FROM SongsTbl WHERE ArtistId = @Id OR AlbumId IN (SELECT Id FROM AlbumsTbl WHERE ArtistId = @Id)); " +
+                "DELETE FROM SongsTbl WHERE ArtistId = @Id OR AlbumId IN (SELECT Id FROM AlbumsTbl WHERE ArtistId = @Id); " +
+                "DELETE FROM AlbumsTbl WHERE ArtistId = @Id; " +
+                "DELETE FROM ArtistsTbl WHERE Id = @Id; " +
+                "DELETE FROM UsersTbl WHERE Id = @Id";
+            cmd.Parameters.AddWithValue("@Id", artist.Id);
         }
     }
 }

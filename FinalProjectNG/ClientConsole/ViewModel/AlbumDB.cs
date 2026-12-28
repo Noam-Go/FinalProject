@@ -1,6 +1,7 @@
 ﻿using Model;
 using System;
 using System.Collections.Generic;
+using System.Data.SqlClient;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -87,26 +88,38 @@ namespace ViewModel
             }
             return list;
         }
-        protected override string CreateInsertSQL(BaseEntity entity)
+        protected override void CreateInsertSQL(BaseEntity entity, SqlCommand cmd)
         {
             Album album = entity as Album;
-            return $"INSERT INTO AlbumsTbl (Name, ReleaseType, ReleaseDate, ArtistId) " +
-                   $"VALUES (N'{album.Name}', {(int)album.ReleaseType}, '{album.ReleaseDate:yyyy-MM-dd}', {album.Artist.Id})";
+            if (album == null) return;
+            cmd.CommandText = "INSERT INTO AlbumsTbl (Name, ReleaseType, ReleaseDate, ArtistId) " +
+                              "VALUES (@Name, @ReleaseType, @ReleaseDate, @ArtistId)";
+            cmd.Parameters.AddWithValue("@Name", album.Name ?? string.Empty);
+            cmd.Parameters.AddWithValue("@ReleaseType", (int)album.ReleaseType);
+            cmd.Parameters.AddWithValue("@ReleaseDate", album.ReleaseDate.ToDateTime(TimeOnly.MinValue));
+            cmd.Parameters.AddWithValue("@ArtistId", album.Artist.Id);
         }
-
-        protected override string CreateUpdateSQL(BaseEntity entity)
+        protected override void CreateUpdateSQL(BaseEntity entity, SqlCommand cmd)
         {
             Album album = entity as Album;
-            return $"UPDATE AlbumsTbl SET Name = N'{album.Name}', ReleaseType = {(int)album.ReleaseType}, " +
-                   $"ReleaseDate = '{album.ReleaseDate:yyyy-MM-dd}', ArtistId = {album.Artist.Id} WHERE Id = {album.Id}";
+            if (album == null) return;
+            cmd.CommandText = "UPDATE AlbumsTbl SET Name = @Name, ReleaseType = @ReleaseType, " +
+                              "ReleaseDate = @ReleaseDate, ArtistId = @ArtistId WHERE Id = @Id";
+            cmd.Parameters.AddWithValue("@Name", album.Name ?? string.Empty);
+            cmd.Parameters.AddWithValue("@ReleaseType", (int)album.ReleaseType);
+            cmd.Parameters.AddWithValue("@ReleaseDate", album.ReleaseDate.ToDateTime(TimeOnly.MinValue));
+            cmd.Parameters.AddWithValue("@ArtistId", album.Artist.Id);
+            cmd.Parameters.AddWithValue("@Id", album.Id);
         }
-
-        protected override string CreateDeleteSQL(BaseEntity entity)
+        protected override void CreateDeleteSQL(BaseEntity entity, SqlCommand cmd)
         {
             Album album = entity as Album;
-            return $"DELETE FROM PlaylistSongsTbl WHERE SongId IN (SELECT Id FROM SongsTbl WHERE AlbumId = {album.Id}); " +
-                   $"DELETE FROM SongsTbl WHERE AlbumId = {album.Id}; " +
-                   $"DELETE FROM AlbumsTbl WHERE Id = {album.Id}";
+            if (album == null) return;
+            cmd.CommandText =
+                "DELETE FROM PlaylistSongsTbl WHERE SongId IN (SELECT Id FROM SongsTbl WHERE AlbumId = @Id); " +
+                "DELETE FROM SongsTbl WHERE AlbumId = @Id; " +
+                "DELETE FROM AlbumsTbl WHERE Id = @Id";
+            cmd.Parameters.AddWithValue("@Id", album.Id);
         }
     }
 }

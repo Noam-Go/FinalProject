@@ -1,6 +1,7 @@
 ﻿using Model;
 using System;
 using System.Collections.Generic;
+using System.Data.SqlClient;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -82,25 +83,26 @@ namespace ViewModel
             }
         }
 
-        protected override string CreateInsertSQL(BaseEntity entity)
+        protected override void CreateInsertSQL(BaseEntity entity, SqlCommand cmd)
         {
             Listener listener = entity as Listener;
-            return $"INSERT INTO ListenersTbl (Id) VALUES ({listener.Id})";
+            if (listener == null) return;
+            cmd.CommandText = "INSERT INTO ListenersTbl (Id) VALUES (@Id)";
+            cmd.Parameters.AddWithValue("@Id", listener.Id);
         }
-
-        protected override string CreateUpdateSQL(BaseEntity entity)
-        {
-            return base.CreateUpdateSQL(entity);
-        }
-
-        protected override string CreateDeleteSQL(BaseEntity entity)
+        protected override void CreateUpdateSQL(BaseEntity entity, SqlCommand cmd)
+        { base.CreateUpdateSQL(entity, cmd); }
+        protected override void CreateDeleteSQL(BaseEntity entity, SqlCommand cmd)
         {
             Listener listener = entity as Listener;
-            return $"DELETE FROM ListenerFavGenresTbl WHERE ListenerId = {listener.Id}; " +
-                   $"DELETE FROM PlaylistSongsTbl WHERE PlaylistId IN (SELECT Id FROM PlaylistsTbl WHERE OwnerId = {listener.Id}); " +
-                   $"DELETE FROM PlaylistsTbl WHERE OwnerId = {listener.Id}; " +
-                   $"DELETE FROM ListenersTbl WHERE Id = {listener.Id}; " +
-                   $"DELETE FROM UsersTbl WHERE Id = {listener.Id}";
+            if (listener == null) return;
+            cmd.CommandText =
+                "DELETE FROM ListenerFavGenresTbl WHERE ListenerId = @Id; " +
+                "DELETE FROM PlaylistSongsTbl WHERE PlaylistId IN (SELECT Id FROM PlaylistsTbl WHERE OwnerId = @Id); " +
+                "DELETE FROM PlaylistsTbl WHERE OwnerId = @Id; " +
+                "DELETE FROM ListenersTbl WHERE Id = @Id; " +
+                "DELETE FROM UsersTbl WHERE Id = @Id";
+            cmd.Parameters.AddWithValue("@Id", listener.Id);
         }
     }
 }

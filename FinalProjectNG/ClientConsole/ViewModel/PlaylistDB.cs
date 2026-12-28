@@ -1,9 +1,10 @@
-﻿using System;
+﻿using Model;
+using System;
 using System.Collections.Generic;
+using System.Data.SqlClient;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using Model;
 
 namespace ViewModel
 {
@@ -78,25 +79,35 @@ namespace ViewModel
             }
             return list;
         }
-        protected override string CreateInsertSQL(BaseEntity entity)
+        protected override void CreateInsertSQL(BaseEntity entity, SqlCommand cmd)
         {
             Playlist playlist = entity as Playlist;
-            return $"INSERT INTO PlaylistsTbl (Name, CreationDate, OwnerId) " +
-                   $"VALUES (N'{playlist.Name}', '{playlist.CreationDate:yyyy-MM-dd}', {playlist.Owner.Id})";
+            if (playlist == null) return;
+            cmd.CommandText = "INSERT INTO PlaylistsTbl (Name, CreationDate, OwnerId) " +
+                              "VALUES (@Name, @CreationDate, @OwnerId)";
+            cmd.Parameters.AddWithValue("@Name", playlist.Name ?? string.Empty);
+            cmd.Parameters.AddWithValue("@CreationDate", playlist.CreationDate.ToDateTime(TimeOnly.MinValue));
+            cmd.Parameters.AddWithValue("@OwnerId", playlist.Owner.Id);
         }
-
-        protected override string CreateUpdateSQL(BaseEntity entity)
+        protected override void CreateUpdateSQL(BaseEntity entity, SqlCommand cmd)
         {
             Playlist playlist = entity as Playlist;
-            return $"UPDATE PlaylistsTbl SET Name = N'{playlist.Name}', CreationDate = '{playlist.CreationDate:yyyy-MM-dd}', " +
-                   $"OwnerId = {playlist.Owner.Id} WHERE Id = {playlist.Id}";
+            if (playlist == null) return;
+            cmd.CommandText = "UPDATE PlaylistsTbl SET Name = @Name, CreationDate = @CreationDate, " +
+                              "OwnerId = @OwnerId WHERE Id = @Id";
+            cmd.Parameters.AddWithValue("@Name", playlist.Name ?? string.Empty);
+            cmd.Parameters.AddWithValue("@CreationDate", playlist.CreationDate.ToDateTime(TimeOnly.MinValue));
+            cmd.Parameters.AddWithValue("@OwnerId", playlist.Owner.Id);
+            cmd.Parameters.AddWithValue("@Id", playlist.Id);
         }
-
-        protected override string CreateDeleteSQL(BaseEntity entity)
+        protected override void CreateDeleteSQL(BaseEntity entity, SqlCommand cmd)
         {
             Playlist playlist = entity as Playlist;
-            return $"DELETE FROM PlaylistSongsTbl WHERE PlaylistId = {playlist.Id}; " +
-                   $"DELETE FROM PlaylistsTbl WHERE Id = {playlist.Id}";
+            if (playlist == null) return;
+            cmd.CommandText =
+                "DELETE FROM PlaylistSongsTbl WHERE PlaylistId = @Id; " +
+                "DELETE FROM PlaylistsTbl WHERE Id = @Id";
+            cmd.Parameters.AddWithValue("@Id", playlist.Id);
         }
     }
 }

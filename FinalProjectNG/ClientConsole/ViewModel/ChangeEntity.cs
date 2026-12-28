@@ -8,7 +8,7 @@ using System.Threading.Tasks;
 
 namespace ViewModel
 {
-    public delegate string CreateSql(BaseEntity entity);
+    public delegate void CreateSql(BaseEntity entity, SqlCommand cmd);
     public class ChangeEntity
     {
         private BaseEntity entity;

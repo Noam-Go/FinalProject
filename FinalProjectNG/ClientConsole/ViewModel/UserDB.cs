@@ -1,8 +1,10 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Data.SqlClient;
 using System.Linq;
 using System.Net;
 using System.Runtime.Remoting.Messaging;
+using System.Security.Cryptography;
 using System.Text;
 using System.Threading.Tasks;
 using Model;
@@ -40,21 +42,26 @@ namespace ViewModel
             List<BaseEntity> l = base.Select();
             return l.Count == 1 ? l[0] as User : null;
         }
-        protected override string CreateInsertSQL(BaseEntity entity)
+        protected override void CreateInsertSQL(BaseEntity entity, SqlCommand cmd)
         {
             User user = entity as User;
-            return $"INSERT INTO UsersTbl (Role, Username, PasswordHash, Email, Country) " +
-                   $"VALUES ({(int)user.Role}, N'{user.Username}', N'{user.PasswordHash}', N'{user.Email}', N'{user.Country}')";
+            cmd.CommandText = "INSERT INTO UsersTbl (Role, Username, PasswordHash, Email, Country) " +
+                   "VALUES (@Role, @Username, @PasswordHash, @Email, @Country)";
+            cmd.Parameters.AddWithValue("@Role", (int)user.Role);
+            cmd.Parameters.AddWithValue("@Username", user.Username ?? string.Empty);
+            cmd.Parameters.AddWithValue("@PasswordHash", user.PasswordHash ?? string.Empty);
+            cmd.Parameters.AddWithValue("@Email", user.Email ?? string.Empty);
+            cmd.Parameters.AddWithValue("@Country", user.Country ?? string.Empty);
         }
 
-        protected override string CreateUpdateSQL(BaseEntity entity)
+        protected override void CreateUpdateSQL(BaseEntity entity, SqlCommand cmd)
         {
             User user = entity as User;
-            return $"UPDATE UsersTbl SET Role = {(int)user.Role}, Username = N'{user.Username}', " +
+            cmd.CommandText = $"UPDATE UsersTbl SET Role = {(int)user.Role}, Username = N'{user.Username}', " +
                    $"PasswordHash = N'{user.PasswordHash}', Email = N'{user.Email}', Country = N'{user.Country}' WHERE Id = {user.Id}";
         }
 
-        protected override string CreateDeleteSQL(BaseEntity entity)
+        protected override void CreateDeleteSQL(BaseEntity entity, SqlCommand cmd)
         {
             User user = entity as User;
             switch (user.Role)
@@ -62,17 +69,19 @@ namespace ViewModel
                 case Role.Admin:
                     throw new ArgumentException("Can't delete an Admin.");
                 case Role.Listener:
-                    return $"DELETE FROM ListenerFavGenresTbl WHERE ListenerId = {user.Id}; " +
+                    cmd.CommandText = $"DELETE FROM ListenerFavGenresTbl WHERE ListenerId = {user.Id}; " +
                            $"DELETE FROM PlaylistSongsTbl WHERE PlaylistId IN (SELECT Id FROM PlaylistsTbl WHERE OwnerId = {user.Id}); " +
                            $"DELETE FROM PlaylistsTbl WHERE OwnerId = {user.Id}; " +
                            $"DELETE FROM ListenersTbl WHERE Id = {user.Id}; " +
                            $"DELETE FROM UsersTbl WHERE Id = {user.Id}";
+                    break;
                 case Role.Artist:
-                    return $"DELETE FROM PlaylistSongsTbl WHERE SongId IN (SELECT Id FROM SongsTbl WHERE ArtistId = {user.Id} OR AlbumId IN (SELECT Id FROM AlbumsTbl WHERE ArtistId = {user.Id})); " +
+                    cmd.CommandText = $"DELETE FROM PlaylistSongsTbl WHERE SongId IN (SELECT Id FROM SongsTbl WHERE ArtistId = {user.Id} OR AlbumId IN (SELECT Id FROM AlbumsTbl WHERE ArtistId = {user.Id})); " +
                            $"DELETE FROM SongsTbl WHERE ArtistId = {user.Id} OR AlbumId IN (SELECT Id FROM AlbumsTbl WHERE ArtistId = {user.Id}); " +
                            $"DELETE FROM AlbumsTbl WHERE ArtistId = {user.Id}; " +
                            $"DELETE FROM ArtistsTbl WHERE Id = {user.Id}; " +
                            $"DELETE FROM UsersTbl WHERE Id = {user.Id}";
+                    break;
                 default:
                     throw new ArgumentException("Invalid role");
             }
