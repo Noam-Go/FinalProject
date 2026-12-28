@@ -25,10 +25,7 @@ namespace ViewModel
             s.ReleaseDate = DateOnly.FromDateTime((DateTime)reader["ReleaseDate"]);
             artistIds[s.Id] = (int)reader["ArtistId"];
             genreIds[s.Id] = (int)reader["GenreId"];
-            if (reader["AlbumId"] != DBNull.Value)
-            {
-                albumIds[s.Id] = (int)reader["AlbumId"];
-            }
+            albumIds[s.Id] = (int)reader["AlbumId"];
             return s;
         }
 
