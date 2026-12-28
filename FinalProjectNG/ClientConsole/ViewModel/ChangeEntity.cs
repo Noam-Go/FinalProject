@@ -18,7 +18,7 @@ namespace ViewModel
             this.createSql = createSql;
             this.entity = entity;
         }
-        public BaseEntity Entity { get => entity; set => entity = value; }
-        public CreateSql CreateSql { get => createSql; set => createSql = value; }
+        public BaseEntity Entity { get; set; }
+        public CreateSql CreateSql { get; set; }
     }
 }
