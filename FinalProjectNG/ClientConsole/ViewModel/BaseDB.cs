@@ -100,56 +100,52 @@ namespace ViewModel
             SqlTransaction trans = null;
             try
             {
-                command.Connection = connection;
                 connection.Open();
                 trans = connection.BeginTransaction();
                 command.Transaction = trans;
-
                 foreach (ChangeEntity item in inserted)
                 {
                     command.Parameters.Clear();
                     item.CreateSql(item.Entity, command);
                     records_affected += command.ExecuteNonQuery();
-
-                    command.Parameters.Clear();
                     command.CommandText = "SELECT SCOPE_IDENTITY()";
                     object scalar = command.ExecuteScalar();
                     if (scalar != null && scalar != DBNull.Value)
-                    {
                         item.Entity.Id = Convert.ToInt32(scalar);
-                    }
                 }
-
                 foreach (ChangeEntity item in updated)
                 {
                     command.Parameters.Clear();
                     item.CreateSql(item.Entity, command);
                     records_affected += command.ExecuteNonQuery();
                 }
-
                 foreach (ChangeEntity item in deleted)
                 {
                     command.Parameters.Clear();
                     item.CreateSql(item.Entity, command);
                     records_affected += command.ExecuteNonQuery();
                 }
-
-                trans.Commit();
             }
-            catch (Exception e)
-            {
-                records_affected = 0;
-                if (trans != null) trans.Rollback();
-                System.Diagnostics.Debug.WriteLine(e.Message + "\nSQL: " + command.CommandText);
-            }
+            catch (Exception e) { System.Diagnostics.Debug.WriteLine(e.Message); }
             finally
             {
+                if (trans != null)
+                {
+                    try
+                    {
+                        trans.Commit();
+                    }
+                    catch (Exception e)
+                    {
+                        System.Diagnostics.Debug.WriteLine(e.Message);
+                        trans.Rollback();
+                    }
+                }
+                if (connection.State == ConnectionState.Open) connection.Close();
                 inserted.Clear();
                 updated.Clear();
                 deleted.Clear();
-                command.Parameters.Clear();
-                command.Transaction = null;
-                if (connection.State == ConnectionState.Open) connection.Close();
+
             }
             return records_affected;
         }
