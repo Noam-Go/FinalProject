@@ -75,6 +75,7 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Model\Admin.cs" />
+    <Compile Include="Model\AdminList.cs" />
     <Compile Include="Model\Album.cs" />
     <Compile Include="Model\AlbumList.cs" />
     <Compile Include="Model\Artist.cs" />

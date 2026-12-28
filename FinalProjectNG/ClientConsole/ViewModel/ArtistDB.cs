@@ -25,16 +25,11 @@ namespace ViewModel
 
         public new ArtistList SelectAll()
         {
-            command.CommandText =
-                "Select UsersTbl.*, ArtistsTbl.StageName, ArtistsTbl.Bio, ArtistsTbl.ListenerCount, ArtistsTbl.IsApproved " +
-                "from UsersTbl inner join ArtistsTbl on UsersTbl.Id = ArtistsTbl.Id";
+            command.CommandText = "SELECT UsersTbl.*, ArtistsTbl.StageName, ArtistsTbl.Bio, ArtistsTbl.ListenerCount, " +
+                "ArtistsTbl.IsApproved FROM UsersTbl INNER JOIN ArtistsTbl ON UsersTbl.Id = ArtistsTbl.Id";
             ArtistList list = new ArtistList(base.Select());
-
             AlbumDB albumDB = new AlbumDB();
-            foreach (Artist a in list)
-            {
-                a.Albums = albumDB.SelectByArtist(a);
-            }
+            foreach (Artist a in list) { a.Albums = albumDB.SelectByArtist(a); }
             return list;
         }
 

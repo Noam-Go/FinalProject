@@ -29,12 +29,9 @@ namespace ViewModel
 
         public new ListenerList SelectAll()
         {
-            command.CommandText = "Select * from UsersTbl where Id in (Select Id from ListenersTbl)";
+            command.CommandText = "SELECT UsersTbl.* FROM UsersTbl INNER JOIN ListenersTbl ON UsersTbl.Id = ListenersTbl.Id";
             ListenerList list = new ListenerList(base.Select());
-            foreach (Listener l in list)
-            {
-                LoadLists(l);
-            }
+            foreach (Listener l in list) { LoadLists(l); }
             return list;
         }
 

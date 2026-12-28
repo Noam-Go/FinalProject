@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 using System.Security.Cryptography;
 namespace Model
 {
-    public class User : BaseEntity
+    public abstract class User : BaseEntity
     {
         public Role Role { get; set; }
         public string Username { get; set; }

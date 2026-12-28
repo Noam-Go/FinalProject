@@ -16,22 +16,16 @@ namespace ViewModel
             base.CreateModel(a);
             return a;
         }
-        public UserList SelectAll()
+        public AdminList SelectAll()
         {
-            command.CommandText = "Select * from UsersTbl";
-            return new UserList(base.Select());
+            command.CommandText = "SELECT UsersTbl.* FROM UsersTbl INNER JOIN AdminsTbl ON UsersTbl.Id = AdminsTbl.Id";
+            return new AdminList(base.Select());
         }
-        public User SelectById(int id)
+        public Admin SelectById(int id)
         {
-            command.CommandText = $"Select * from UsersTbl where Id={id}";
+            command.CommandText = $"Select * from AdminsTbl where Id={id}";
             List<BaseEntity> l = base.Select();
-            return l.Count == 1 ? l[0] as User : null;
-        }
-        public User SelectByUsername(string uname)
-        {
-            command.CommandText = $"Select * from UsersTbl where Username='{uname}'";
-            List<BaseEntity> l = base.Select();
-            return l.Count == 1 ? l[0] as User : null;
+            return l.Count == 1 ? l[0] as Admin : null;
         }
     }
 }

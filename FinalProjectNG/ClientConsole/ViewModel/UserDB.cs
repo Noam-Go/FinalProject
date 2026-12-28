@@ -11,9 +11,9 @@ using Model;
 
 namespace ViewModel
 {
-    public class UserDB : BaseDB
+    public abstract class UserDB : BaseDB
     {
-        protected override BaseEntity NewEntity() { return new User(); }
+        //protected override BaseEntity NewEntity() { return new User(); }
         protected override BaseEntity CreateModel(BaseEntity entity)
         {
             User u = entity as User;
@@ -24,11 +24,6 @@ namespace ViewModel
             u.Email = reader["Email"].ToString();
             u.Country = reader["Country"].ToString();
             return u;
-        }
-        public UserList SelectAll()
-        {
-            command.CommandText = "Select * from UsersTbl";
-            return new UserList(base.Select());
         }
         public User SelectById(int id)
         {
