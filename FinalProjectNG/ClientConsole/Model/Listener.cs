@@ -15,8 +15,10 @@ namespace Model
         { if (favGenres != null) FavGenres = new GenreList(favGenres); if (playlists != null) Playlists = new PlaylistList(playlists); }
         public Listener(Listener l) : base(Role.Listener, l.Username, l.PasswordHash, l.Email, l.Country)
         {
-            if (l.FavGenres != null) FavGenres = new GenreList(l.FavGenres); if (l.Playlists != null) Playlists = new PlaylistList(l.Playlists);
+            Id = l.Id;
+            if (l.FavGenres != null) FavGenres = new GenreList(l.FavGenres);
+            if (l.Playlists != null) Playlists = new PlaylistList(l.Playlists);
         }
-        public Listener() : base() { }
+        public Listener() : base() { Role = Role.Listener; }
     }
 }

@@ -32,7 +32,11 @@ namespace ViewModel
             foreach (Artist a in list) { a.Albums = albumDB.SelectByArtist(a); }
             return list;
         }
-
+        public async Task<ArtistList> SelectAllAsync()
+        {
+            command.CommandText = "SELECT *, UsersTbl.Id AS Id FROM (UsersTbl INNER JOIN ArtistsTbl ON UsersTbl.Id = ArtistsTbl.Id)";
+            return new ArtistList(await base.SelectAsync());
+        }
         public Artist SelectByIdBasic(int id)
         {
             command.CommandText =

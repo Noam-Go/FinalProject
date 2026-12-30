@@ -34,7 +34,11 @@ namespace ViewModel
             foreach (Listener l in list) { LoadLists(l); }
             return list;
         }
-
+        public async Task<ListenerList> SelectAllAsync()
+        {
+            command.CommandText = "SELECT *, UsersTbl.Id AS Id FROM (UsersTbl INNER JOIN ListenersTbl ON UsersTbl.Id = ListenersTbl.Id)";
+            return new ListenerList(await base.SelectAsync());
+        }
         public Listener SelectByIdBasic(int id)
         {
             command.CommandText = $"Select * from UsersTbl where Id={id} and Id in (Select Id from ListenersTbl)";

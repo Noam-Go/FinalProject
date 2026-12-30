@@ -65,7 +65,8 @@ namespace ViewModel
         public Album SelectByTitle(string title)
         {
             artistIds.Clear();
-            command.CommandText = $"Select * from AlbumsTbl where Name='{title}'";
+            command.CommandText = "Select * from AlbumsTbl where Name=@Name";
+            command.Parameters.AddWithValue("@Name", title ?? string.Empty);
             List<BaseEntity> l = base.Select();
             if (l.Count == 1)
             {

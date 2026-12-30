@@ -21,6 +21,11 @@ namespace ViewModel
             command.CommandText = "SELECT UsersTbl.* FROM UsersTbl INNER JOIN AdminsTbl ON UsersTbl.Id = AdminsTbl.Id";
             return new AdminList(base.Select());
         }
+        public async Task<AdminList> SelectAllAsync()
+        {
+            command.CommandText = "SELECT *, UsersTbl.Id AS Id FROM (UsersTbl INNER JOIN AdminsTbl ON UsersTbl.Id = AdminsTbl.Id)";
+            return new AdminList(await base.SelectAsync());
+        }
         public Admin SelectById(int id)
         {
             command.CommandText = $"Select * from AdminsTbl where Id={id}";

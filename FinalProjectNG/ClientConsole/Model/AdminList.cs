@@ -11,6 +11,6 @@ namespace Model
         public AdminList() { }
         public AdminList(IEnumerable<Admin> list) : base(list) { }
         public AdminList(IEnumerable<BaseEntity> list) : base(list.Cast<Admin>().ToList()) { }
-        public AdminList OrderAToZ() { return new AdminList(this.OrderBy(a => a.Id)); }
+        public AdminList OrderAToZ() { return new AdminList(this.OrderBy(a => a.Username)); }
     }
 }

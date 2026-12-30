@@ -11,14 +11,14 @@ namespace ViewModel
     public delegate void CreateSql(BaseEntity entity, SqlCommand cmd);
     public class ChangeEntity
     {
-        private BaseEntity entity;
-        private CreateSql createSql;
         public ChangeEntity(CreateSql createSql, BaseEntity entity)
         {
-            this.createSql = createSql;
-            this.entity = entity;
+            CreateSql = createSql;
+            Entity = entity;
+            ReturnsIdentity = true;
         }
         public BaseEntity Entity { get; set; }
         public CreateSql CreateSql { get; set; }
+        public bool ReturnsIdentity { get; set; }
     }
 }

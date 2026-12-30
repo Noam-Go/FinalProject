@@ -81,5 +81,6 @@ namespace ViewModel
                     throw new ArgumentException("Invalid role");
             }
         }
+        protected async Task<List<BaseEntity>> SelectAsync() { return await base.SelectAsync(); }
     }
 }

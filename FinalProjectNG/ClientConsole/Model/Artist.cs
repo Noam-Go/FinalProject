@@ -25,10 +25,9 @@ namespace Model
             StageName = stageName;
             Bio = bio;
             ListenerCount = listenerCount;
-            if (ListenerCount < 100000) IsApproved = true;
-            else IsApproved = false;
+            IsApproved = listenerCount < 10000;
             if (albums != null) Albums = new AlbumList(albums);
         }
-        public Artist() : base() { }
+        public Artist() : base() { Role = Role.Artist; }
     }
 }
